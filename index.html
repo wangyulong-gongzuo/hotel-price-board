@@ -554,6 +554,14 @@ code{
 .ax-band{top:-14px;height:5px;border-radius:3px;background:rgba(176,132,62,.55);
   border-left:0;border-right:0;box-shadow:0 0 0 1px rgba(176,132,62,.18)}
 
+/* 轴中部：定价走廊说明 */
+.ax-ticks em{font-style:normal;color:#a8823c;font-weight:600;display:inline-flex;
+  align-items:center;gap:5px;font-size:10.5px}
+.ax-ticks em:before{content:"";width:11px;height:3px;border-radius:2px;
+  background:rgba(176,132,62,.55);flex:none}
+@media(max-width:640px){.ax-ticks em{font-size:9.6px;gap:4px}
+  .ax-ticks em:before{width:9px}}
+
 </style>
 </head>
 <body>
@@ -992,7 +1000,7 @@ function simHTML(s){
     '<div class="sim-big"><b id="simV">' + start + '</b><small>元</small><em id="simTag"></em></div>' +
     '<div class="sim-trk"><div class="ax-layer"><div id="simBand"></div><div id="simPts"></div></div>' +
       '<input type="range" class="sim-r" id="simR" min="' + lo + '" max="' + hi + '" step="1" value="' + start + '">' +
-      '<div class="ax-ticks"><span>' + lo + ' 元</span><span>' + hi + ' 元</span></div></div>' +
+      '<div class="ax-ticks"><span>' + lo + ' 元</span><em id="simMid"></em><span>' + hi + ' 元</span></div></div>' +
     '<div class="sim-stats" id="simStats"></div></div>';
 }
 
@@ -1015,6 +1023,10 @@ function bindSim(s){
   if(bd){
     box.querySelector('#simBand').innerHTML = '<div class="ax-band" style="left:' + pos(bd[0]) + '%;width:' +
       Math.max(pos(bd[1]) - pos(bd[0]), 1) + '%"></div>';
+    box.querySelector('#simMid').innerHTML = '定价走廊 ' + bd[0] + '–' + bd[1];
+  } else {
+    box.querySelector('#simMid').innerHTML = '房型待定 · 不给走廊';
+  }
   }
 
   const draw = () => {
