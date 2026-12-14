@@ -232,38 +232,8 @@ td.num.muted{color:var(--ink4);font-weight:400}
 </head>
 <body>
 
-<!-- ============ 登录 ============ -->
-<div id="login">
-  <div class="lg-card">
-    <div class="lg-brand">
-      <div class="lg-mark">呈</div>
-      <div>
-        <b>呈柿 · 竞品监控</b>
-        <em>COMPETITOR PRICE MONITOR</em>
-      </div>
-    </div>
-    <h1>登录</h1>
-    <div class="sub">门店经理 / 区域管理账号登录，查看六店实时比价与趋势</div>
-    <div class="field">
-      <label>账号</label>
-      <input id="uname" type="text" placeholder="请输入账号" autocomplete="username" value="admin">
-    </div>
-    <div class="field">
-      <label>密码</label>
-      <input id="upwd" type="password" placeholder="请输入密码" autocomplete="current-password" value="888888">
-    </div>
-    <button class="lg-btn" id="doLogin">登录</button>
-    <button class="lg-ghost" id="skipLogin">免登录预览（只读）</button>
-    <div class="lg-err" id="lgErr"></div>
-    <div class="lg-foot">
-      演示账号 <b>admin</b> / 密码 <b>888888</b>　·　数据时点 2026-12-14 19:31<br>
-      本系统为静态演示，登录仅作界面示意，不连接真实账号体系
-    </div>
-  </div>
-</div>
-
 <!-- ============ 应用 ============ -->
-<div id="app" class="hidden">
+<div id="app">
   <aside>
     <div class="as-brand">
       <div class="as-mark">呈</div>
@@ -492,30 +462,12 @@ function stamp(){
   set('#asDate', asof);
   set('#asUpdate', asof + ' ' + trdt);
 }
-async function enterApp(){
-  $('#login').classList.add('hidden');
-  $('#app').classList.remove('hidden');
-  try{ localStorage.setItem('pm_logged','1'); }catch(e){}
-  if(!window.__booted){
-    window.__booted = true;
-    await loadRemote();
-    boot();
-    stamp();
-  }
+async function start(){
+  await loadRemote();
+  boot();
+  stamp();
 }
-$('#doLogin').addEventListener('click', () => {
-  const u = $('#uname').value.trim(), p = $('#upwd').value.trim();
-  if(u === 'admin' && p === '888888'){ $('#lgErr').textContent=''; enterApp(); }
-  else{ $('#lgErr').textContent = '账号或密码不对，演示账号 admin / 888888'; }
-});
-$('#upwd').addEventListener('keydown', e => { if(e.key === 'Enter') $('#doLogin').click(); });
-$('#skipLogin').addEventListener('click', enterApp);
-(function(){
-  let ok = false;
-  try{ ok = localStorage.getItem('pm_logged') === '1'; }catch(e){}
-  if(/[?&]preview=1/.test(location.search)){ ok = true; }
-  if(ok){ enterApp(); }
-})();
+start();
 
 /* ---------------- 路由 ---------------- */
 function show(v, id){
