@@ -251,6 +251,38 @@ code{
   background:#faf4e7;color:#7a5f2a;padding:2px 6px;border-radius:5px;letter-spacing:.2px;
 }
 
+/* ============ 开屏横幅 ============ */
+.hero{
+  position:relative;overflow:hidden;border-radius:18px;padding:26px 28px;margin-bottom:24px;
+  background:radial-gradient(130% 170% at 84% -10%,#20493c 0%,#12291f 46%,#0b1a15 100%);
+  color:#eef1e8;border:1px solid rgba(201,168,106,.22);
+  box-shadow:0 26px 56px -38px rgba(10,30,22,.9);
+  display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;
+}
+.hero::before{
+  content:'';position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,rgba(201,168,106,.75),rgba(201,168,106,.1) 60%,transparent);
+}
+.hero::after{
+  content:'';position:absolute;right:-70px;top:-110px;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(201,168,106,.2),rgba(201,168,106,0) 72%);pointer-events:none;
+}
+.hero .eyebrow{font-size:9.5px;letter-spacing:3.2px;color:#c9a86a}
+.hero h1{font-family:var(--serif);font-size:28px;font-weight:600;margin:9px 0 7px;letter-spacing:.8px;color:#f8f5ec}
+.hero p{font-size:12.5px;color:#a6b6ac;letter-spacing:.3px}
+.hero .hmeta{display:flex;gap:30px;flex-wrap:wrap;position:relative;z-index:1}
+.hero .hmeta div{font-size:10.5px;color:#8fa196;letter-spacing:.6px;text-align:right}
+.hero .hmeta b{
+  display:block;font-size:16.5px;color:#f1e8d4;font-weight:600;font-family:var(--serif);
+  margin-bottom:3px;letter-spacing:.4px;
+}
+@media(max-width:640px){
+  .hero{padding:20px 18px;margin-bottom:18px}
+  .hero h1{font-size:22px}
+  .hero .hmeta{gap:18px}
+  .hero .hmeta div{text-align:left}
+}
+
 @media(max-width:1000px){
   .kpis{grid-template-columns:repeat(2,1fr)}
   .grid3{grid-template-columns:1fr 1fr}
@@ -314,6 +346,19 @@ code{
     <div class="content">
       <!-- 概览 -->
       <section id="pg-overview">
+        <div class="hero">
+          <div>
+            <div class="eyebrow">DAILY COMPETITIVE INTELLIGENCE</div>
+            <h1>六店竞品监控</h1>
+            <p>携程在售最低可订价 · 北京 5 店 + 深圳 1 店 · 每日 3 档价格 + 89 天趋势</p>
+          </div>
+          <div class="hmeta">
+            <div><b data-stamp="asof">2026-12-14</b>数据日期</div>
+            <div><b data-stamp="pxt">19:31</b>最新价格档</div>
+            <div><b data-stamp="trdt">20:09</b>最新趋势档</div>
+          </div>
+        </div>
+
         <div class="sec">
           <div class="kpis">
             <div class="kpi"><div class="n">6<small>家</small></div><div class="k">门店（北京 5 + 深圳 1）</div></div>
