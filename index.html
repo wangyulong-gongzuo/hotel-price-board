@@ -594,10 +594,12 @@ function renderOverview(){
 function compareTable(s){
   const self = selfRow(s);
   const selfP = self.price || null;
+  let maxAbs = 40;
+  if(selfP) s.rows.forEach(r => { if(r.price) maxAbs = Math.max(maxAbs, Math.abs(r.price - selfP)); });
   const rows = s.rows.map(r => {
     const d = (selfP && r.price) ? r.price - selfP : null;
     const rate = (d !== null && selfP) ? (d / selfP * 100) : null;
-    const w = (d === null) ? 0 : Math.min(Math.abs(d) / 160 * 100, 100);
+    const w = (d === null) ? 0 : Math.min(Math.abs(d) / maxAbs * 100, 100);
     const cls = d === null ? '' : (d < 0 ? 'neg' : 'pos');
     return '<tr class="' + (r.is_self ? 'self' : '') + '">' +
       '<td class="nm">' + esc(r.name) +
@@ -815,7 +817,9 @@ function drawMatrix(idx, svgSel, noteSel){
   const W = 1060, H = 400, L = 66, R = 26, T = 50, B = 56;
   const iw = W - L - R, ih = H - T - B;
   const maxR = Math.max(...pts.map(p => p.rooms), 1);
-  const xMax = Math.max(Math.ceil(maxR * 1.18 / 10) * 10, 20);
+  const rawMax = maxR * 1.18;
+  const xs = rawMax <= 120 ? 20 : 50;
+  const xMax = Math.max(Math.ceil(rawMax / xs) * xs, xs);
   const ad = Math.max(...pts.map(p => Math.abs(p.d)), 40);
   const yMax = Math.ceil(ad / 50) * 50;
   const px = v => L + v / xMax * iw;
@@ -824,7 +828,6 @@ function drawMatrix(idx, svgSel, noteSel){
   const xm = rs[Math.floor(rs.length / 2)];
 
   let out = '';
-  const xs = xMax <= 120 ? 20 : 50;
   for(let v = 0; v <= xMax; v += xs){
     out += '<line x1="' + px(v).toFixed(1) + '" y1="' + T + '" x2="' + px(v).toFixed(1) + '" y2="' + (T + ih) + '" stroke="#f0ede3"/>';
     out += '<text x="' + px(v).toFixed(1) + '" y="' + (T + ih + 18) + '" text-anchor="middle" font-size="10.5" fill="#a3a89f">' + v + '</text>';
