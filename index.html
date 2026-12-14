@@ -457,6 +457,58 @@ code{
 .adv{display:flex;flex-direction:column}
 .adv-why{margin-top:auto}
 
+/* ---------- 调价模拟器 ---------- */
+.sim{background:#fff;border:1px solid var(--line);border-radius:16px;
+  padding:18px 20px 20px;box-shadow:0 1px 2px rgba(24,30,26,.035);max-width:720px}
+.sim-hd{font-size:12.8px;font-weight:600;color:#47504b;margin-bottom:12px;letter-spacing:.1px}
+.sim-hd i{font-style:normal;font-weight:400;font-size:11.5px;color:#a3a89f;margin-left:2px}
+.sim-big{display:flex;align-items:baseline;gap:7px;margin-bottom:10px}
+.sim-big b{font-family:var(--serif);font-size:42px;line-height:1;letter-spacing:-1.2px;
+  color:#16201b;font-variant-numeric:tabular-nums}
+.sim-big small{font-size:12px;color:#9aa09a}
+.sim-big em{font-style:normal;font-size:11.4px;padding:3px 9px;border-radius:6px;margin-left:auto;
+  font-weight:600;white-space:nowrap}
+.sim-big em.ok{color:#20684a;background:#eaf3ee}
+.sim-big em.low{color:#8a6218;background:#fdf5e4}
+.sim-big em.high{color:#9c3a27;background:#fbeeea}
+
+.sim-r{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:3px;
+  background:linear-gradient(90deg,#e6e0cf,#eae6d9);outline:none;margin:4px 0 16px}
+.sim-r::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;
+  border-radius:50%;background:linear-gradient(135deg,#e3c98f,#a67c3d);border:2.5px solid #fff;
+  box-shadow:0 2px 9px rgba(133,96,42,.45);cursor:grab}
+.sim-r::-webkit-slider-thumb:active{cursor:grabbing}
+.sim-r::-moz-range-thumb{width:18px;height:18px;border-radius:50%;
+  background:linear-gradient(135deg,#e3c98f,#a67c3d);border:2.5px solid #fff;
+  box-shadow:0 2px 9px rgba(133,96,42,.45);cursor:grab}
+
+.sim-axis{position:relative;height:48px;margin-bottom:2px}
+.ax-line{position:absolute;left:0;right:0;top:22px;height:2px;background:#eae6d8;border-radius:2px}
+.ax-band{position:absolute;top:13px;height:20px;background:rgba(201,168,106,.17);
+  border-left:1px solid rgba(166,124,61,.35);border-right:1px solid rgba(166,124,61,.35);border-radius:3px}
+.ax-p{position:absolute;top:16px;width:2px;height:14px;background:#d3cdba;
+  transform:translateX(-1px);border-radius:1px;cursor:help}
+.ax-p:hover{background:#a67c3d;height:18px;top:14px}
+.ax-me{position:absolute;top:11px;width:15px;height:15px;border-radius:50%;
+  background:linear-gradient(135deg,#e6cf9a,#a67c3d);border:3px solid #fff;
+  transform:translateX(-7.5px);box-shadow:0 2px 11px rgba(133,96,42,.5);
+  transition:left .07s ease;z-index:2}
+.ax-ticks{position:absolute;left:0;right:0;top:33px;display:flex;justify-content:space-between;
+  font-size:10.5px;color:#b0b5ad;font-variant-numeric:tabular-nums}
+
+.sim-stats{font-size:12.4px;line-height:1.98;color:#5b635c;border-top:1px solid var(--line2);
+  padding-top:12px;margin-top:6px;font-variant-numeric:tabular-nums}
+.sim-stats b{color:#16201b;font-weight:600}
+.sim-stats i{font-style:normal;color:#9c3a27;font-weight:400;font-size:11.8px}
+
+@media(max-width:640px){
+  .sim{padding:16px 15px 17px;max-width:none}
+  .sim-big b{font-size:36px}
+  .sim-big em{font-size:10.6px;padding:2px 7px}
+  .sim-stats{font-size:11.9px;line-height:1.9}
+  .ax-ticks{font-size:9.8px}
+}
+
 </style>
 </head>
 <body>
@@ -880,6 +932,90 @@ function renderAdvBar(){
   if(go) go.addEventListener('click', () => show('pricing'));
 }
 
+/* ---------------- 调价模拟器 ---------------- */
+function simHTML(s){
+  const a = s.advice || {};
+  const comps = (s.rows || []).filter(r => !r.is_self && r.price);
+  const base = a.sp || (selfRow(s) || {}).price;
+  if(!comps.length || !base) return '<div class="note">本店当日无可订价，模拟器不可用。</div>';
+  const vals = comps.map(c => c.price).concat([base]);
+  const lo = Math.floor(Math.min.apply(null, vals) * 0.9 / 5) * 5;
+  const hi = Math.ceil(Math.max.apply(null, vals) * 1.1 / 5) * 5;
+  const start = (a.act === 'raise' || a.act === 'lower') ? a.rec : base;
+  return '<div class="sim">' +
+    '<div class="sim-hd">如果定这个价<i>·  拖动滑杆试算，不改线上价格</i></div>' +
+    '<div class="sim-big"><b id="simV">' + start + '</b><small>元</small><em id="simTag"></em></div>' +
+    '<input type="range" class="sim-r" id="simR" min="' + lo + '" max="' + hi + '" step="1" value="' + start + '">' +
+    '<div class="sim-axis"><div class="ax-line"></div><div id="simBand"></div>' +
+      '<div id="simPts"></div><i class="ax-me" id="simMe" style="left:0%"></i>' +
+      '<div class="ax-ticks"><span>' + lo + ' 元</span><span>' + hi + ' 元</span></div></div>' +
+    '<div class="sim-stats" id="simStats"></div></div>';
+}
+
+function bindSim(s){
+  const box = document.querySelector('#storeBody .sim');
+  if(!box) return;
+  const R = box.querySelector('#simR');
+  const a = s.advice || {};
+  const comps = (s.rows || []).filter(r => !r.is_self && r.price);
+  const sp0 = a.sp || +R.value;
+  const lo = +R.min, hi = +R.max;
+  const pos = p => Math.min(100, Math.max(0, (p - lo) / (hi - lo) * 100));
+
+  /* 竞品刻度（一次性） */
+  box.querySelector('#simPts').innerHTML = comps.map(c =>
+    '<i class="ax-p" style="left:' + pos(c.price) + '%" title="' +
+    esc(c.name) + ' ' + c.price + ' 元' + (c.rooms ? ' · ' + c.rooms + ' 间' : '') + '"></i>').join('');
+  /* 走廊底色 */
+  const bd = a.band && a.act !== 'watch' ? a.band : null;
+  if(bd){
+    box.querySelector('#simBand').innerHTML = '<div class="ax-band" style="left:' + pos(bd[0]) + '%;width:' +
+      Math.max(pos(bd[1]) - pos(bd[0]), 1) + '%"></div>';
+  }
+
+  const draw = () => {
+    const v = +R.value;
+    const selfRooms = parseFloat(s.rooms) || 0;
+    const wrooms = s.wrooms || 0;
+    const wavg0 = s.wavg || 0;
+    const cheap = comps.filter(c => c.price < v);
+    const rank = cheap.length + 1, total = comps.length + 1;
+    const cheapRooms = cheap.reduce((t, c) => t + (parseFloat(c.rooms) || 0), 0);
+    const cheapPct = wrooms ? Math.round(cheapRooms / wrooms * 100) : 0;
+    let wavgS = wavg0;
+    if(wrooms && selfRooms){
+      wavgS = Math.round((wavg0 * wrooms - sp0 * selfRooms + v * selfRooms) / wrooms);
+    }
+    const dev = wavgS ? (v - wavgS) / wavgS * 100 : 0;
+    const d0 = v - sp0;
+
+    box.querySelector('#simV').textContent = v;
+    box.querySelector('#simMe').style.left = pos(v) + '%';
+
+    /* 状态标签 */
+    const tag = box.querySelector('#simTag');
+    if(!bd){ tag.className = ''; tag.textContent = ''; }
+    else if(v < bd[0]){ tag.className = 'low'; tag.textContent = '低于走廊 ' + (bd[0] - v) + ' 元'; }
+    else if(v > bd[1]){ tag.className = 'high'; tag.textContent = '高于走廊 ' + (v - bd[1]) + ' 元'; }
+    else { tag.className = 'ok'; tag.textContent = '走廊内'; }
+
+    const cheap0 = comps.filter(c => c.price < sp0).length + 1;
+    const rankTxt = '片区第 <b>' + rank + '/' + total + '</b> 便宜' +
+      (rank === cheap0 ? '' : '（现价第 ' + cheap0 + '）');
+
+    box.querySelector('#simStats').innerHTML =
+      '<div>' + rankTxt + ' · 比水位 <b>' + wavgS + '</b> 元' +
+        (v >= wavgS ? ' 高 ' : ' 低 ') + '<b>' + Math.abs(v - wavgS) + '</b> 元（' +
+        (dev > 0 ? '+' : '') + dev.toFixed(1) + '%）</div>' +
+      '<div>被 <b>' + cheap.length + '</b> 家共 <b>' + Math.round(cheapRooms) + '</b> 间房压住，占可比房量 <b>' +
+        cheapPct + '%</b>' + (cheapPct >= 50 ? '<i> · 过半房量比你便宜，当日会明显吃亏</i>' : '') + '</div>' +
+      '<div style="color:#9aa09a">相对现在 ' + (d0 === 0 ? '不变' : (d0 > 0 ? '上调 ' : '下调 ') + Math.abs(d0) + ' 元') +
+        (selfRooms ? ' · 本店 ' + selfRooms + ' 间房，改价后水位变化 ' + (wavgS - wavg0 >= 0 ? '+' : '') + (wavgS - wavg0) + ' 元' : '') + '</div>';
+  };
+  R.addEventListener('input', draw);
+  draw();
+}
+
 /* ---------------- 比价表 ---------------- */
 function compareTable(s){
   const self = selfRow(s);
@@ -1266,6 +1402,11 @@ function renderStore(id){
     '</div>' +
 
     '<div class="sec">' +
+      '<div class="sec-hd"><h3>调价模拟器</h3><p>拖动价格，实时看排名、水位与房量挤压</p></div>' +
+      simHTML(s) +
+    '</div>' +
+
+    '<div class="sec">' +
       '<div class="sec-hd"><h3>调价留痕</h3><p>近 6 档实际价与当时建议对照 · <span style="color:#85602a;font-weight:600">完整台账见侧栏「调价台账」</span></p></div>' +
       plogBlock(s, 6) +
     '</div>' +
@@ -1312,6 +1453,7 @@ function renderStore(id){
   drawChart(idx, '#dchart', '#dlegend');
   statTable(idx, '#dstat');
   drawMatrix(idx, '#dmx', '#mxNote');
+  bindSim(s);
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
