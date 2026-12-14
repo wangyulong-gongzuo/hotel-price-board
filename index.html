@@ -311,7 +311,6 @@ code{
   .tb-r .hide-s{display:none}
   .price-lg{text-align:left}
   .kpi .n{font-size:26px}
-  .kpi.wide{grid-column:1/-1}
   .dhead h1{font-size:22px}
   .mxbox svg{min-width:660px}
 }
@@ -959,7 +958,7 @@ function renderStore(id){
         (s.wcnt ? ' · ' + s.wcnt + ' 家' : '') + '</div></div>' +
       '<div class="kpi"><div class="n">' + g.low + '/' + g.full + '<small>天</small></div><div class="k">片区最低天数</div></div>' +
       '<div class="kpi"><div class="n">' + (st.avg || '—') + '<small>元</small></div><div class="k">89 天均价</div></div>' +
-      '<div class="kpi wide"><div class="n" style="font-size:22px">' + (st.min || '—') + '–' + (st.max || '—') + '</div><div class="k">89 天价格区间</div></div>' +
+      '<div class="kpi"><div class="n" style="font-size:22px">' + (st.min || '—') + '–' + (st.max || '—') + '</div><div class="k">89 天价格区间</div></div>' +
     '</div></div>' +
 
     '<div class="sec">' +
