@@ -288,6 +288,7 @@ code{
 
 @media(max-width:1000px){
   .kpis{grid-template-columns:repeat(2,1fr)}
+  .kpis > .kpi:nth-child(5):last-child{grid-column:1/-1}
   .grid3{grid-template-columns:1fr 1fr}
   .two{grid-template-columns:1fr}
   aside{width:66px}
@@ -312,6 +313,7 @@ code{
   .price-lg{text-align:left}
   .kpi .n{font-size:26px}
   .dhead h1{font-size:22px}
+  .mxbox svg{min-width:660px}
 }
 </style>
 </head>
@@ -840,7 +842,7 @@ function drawMatrix(idx, svgSel, noteSel){
   out += '<text x="' + (W - R) + '" y="' + (T + ih + 40) + '" text-anchor="end" font-size="10.5" fill="#8b918a">房间数（间）→</text>';
   out += '<text x="' + L + '" y="' + (T - 26) + '" font-size="10.5" fill="#8b918a">与本店价差（元）↑</text>';
   out += '<line x1="' + px(xm).toFixed(1) + '" y1="' + T + '" x2="' + px(xm).toFixed(1) + '" y2="' + (T + ih) + '" stroke="#c9c3b1" stroke-dasharray="5 5"/>';
-  out += '<text x="' + px(xm).toFixed(1) + '" y="' + (T + ih - 8) + '" text-anchor="middle" font-size="9.6" fill="#a3a89f" style="paint-order:stroke" stroke="#fff" stroke-width="2.6">中位 ' + xm + ' 间</text>';
+  out += '<text x="' + px(xm).toFixed(1) + '" y="' + (T + ih + 33) + '" text-anchor="middle" font-size="9.6" fill="#a3a89f">中位 ' + xm + ' 间</text>';
   const q = (x, y, t, c, an) => '<text x="' + x + '" y="' + y + '" text-anchor="' + an + '" font-size="10.4" fill="' + c + '" letter-spacing=".3">' + t + '</text>';
   out += q(L + 12, T + 20, '小房量 · 更贵', '#b9bfb4', 'start');
   out += q(W - R - 12, T + 20, '大房量 · 更贵', '#b9bfb4', 'end');
@@ -971,13 +973,13 @@ function renderStore(id){
 
     '<div class="sec">' +
       '<div class="sec-hd"><h3>房量 · 价差矩阵</h3><p>横轴房间数，纵轴与本店当日价差 · 一点＝一家锚点</p></div>' +
-      '<div class="chartbox"><div class="legend">' +
+      '<div class="chartbox mxbox"><div class="legend">' +
         '<span><i style="background:#a67c3d"></i>本店</span>' +
         '<span><i style="background:#af4a3c"></i>比本店便宜</span>' +
         '<span><i style="background:#3f6a92"></i>比本店贵</span>' +
         '<span><i style="background:#c9c3b1"></i>中位房量分界</span>' +
       '</div>' +
-      '<svg id="dmx" viewBox="0 0 1060 400" preserveAspectRatio="xMidYMid meet"></svg></div>' +
+      '<div style="overflow-x:auto"><svg id="dmx" viewBox="0 0 1060 400" preserveAspectRatio="xMidYMid meet"></svg></div></div>' +
       '<div class="note" id="mxNote" style="margin-top:12px"></div>' +
     '</div>' +
 
