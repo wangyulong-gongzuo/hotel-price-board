@@ -516,6 +516,35 @@ code{
 .ax-p{background:#c4bda6;height:16px;top:15px;width:2.5px}
 .ax-p:hover{background:#8b6526;height:20px;top:13px}
 
+/* ---------- 模拟器：滑杆即轴 ---------- */
+.sim-trk{position:relative;padding:4px 0 18px;margin-top:2px}
+.sim-r{display:block;width:100%;height:22px;margin:0;padding:0;background:transparent;
+  position:relative;z-index:3;-webkit-appearance:none;appearance:none;outline:none}
+.sim-r::-webkit-slider-runnable-track{height:4px;border-radius:3px;
+  background:linear-gradient(90deg,#e2dcc8,#ebe7db)}
+.sim-r::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:19px;height:19px;
+  margin-top:-7.5px;border-radius:50%;background:linear-gradient(135deg,#ead39d,#a67c3d);
+  border:2.5px solid #fff;box-shadow:0 2px 10px rgba(133,96,42,.5);cursor:grab}
+.sim-r::-webkit-slider-thumb:active{cursor:grabbing;transform:scale(1.06)}
+.sim-r::-moz-range-track{height:4px;border-radius:3px;background:#e6e1d2}
+.sim-r::-moz-range-thumb{width:17px;height:17px;border-radius:50%;
+  background:linear-gradient(135deg,#ead39d,#a67c3d);border:2.5px solid #fff;
+  box-shadow:0 2px 10px rgba(133,96,42,.5);cursor:grab}
+.ax-layer{position:absolute;left:0;right:0;top:4px;height:22px;pointer-events:none;z-index:1}
+.ax-layer #simBand,.ax-layer #simPts{position:absolute;left:0;right:0;top:0;height:22px}
+.ax-band{position:absolute;top:1px;height:20px;background:rgba(201,168,106,.30);
+  border-left:1.5px solid rgba(166,124,61,.6);border-right:1.5px solid rgba(166,124,61,.6);
+  border-radius:3px}
+.ax-p{position:absolute;top:0;width:2.5px;height:22px;background:#bdb49c;border-radius:2px;
+  transform:translateX(-1.2px);cursor:help}
+.ax-p:hover{background:#8b6526;width:3.5px}
+.ax-ticks{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;
+  font-size:10.5px;color:#b0b5ad;font-variant-numeric:tabular-nums}
+@media(max-width:640px){
+  .ax-ticks{font-size:9.8px}
+  .sim-r::-webkit-slider-thumb{width:18px;height:18px;margin-top:-7px}
+}
+
 </style>
 </head>
 <body>
@@ -952,9 +981,8 @@ function simHTML(s){
   return '<div class="sim">' +
     '<div class="sim-hd">如果定这个价<i>·  拖动滑杆试算，不改线上价格</i></div>' +
     '<div class="sim-big"><b id="simV">' + start + '</b><small>元</small><em id="simTag"></em></div>' +
-    '<input type="range" class="sim-r" id="simR" min="' + lo + '" max="' + hi + '" step="1" value="' + start + '">' +
-    '<div class="sim-axis"><div class="ax-line"></div><div id="simBand"></div>' +
-      '<div id="simPts"></div><i class="ax-me" id="simMe" style="left:0%"></i>' +
+    '<div class="sim-trk"><div class="ax-layer"><div id="simBand"></div><div id="simPts"></div></div>' +
+      '<input type="range" class="sim-r" id="simR" min="' + lo + '" max="' + hi + '" step="1" value="' + start + '">' +
       '<div class="ax-ticks"><span>' + lo + ' 元</span><span>' + hi + ' 元</span></div></div>' +
     '<div class="sim-stats" id="simStats"></div></div>';
 }
@@ -997,7 +1025,6 @@ function bindSim(s){
     const d0 = v - sp0;
 
     box.querySelector('#simV').textContent = v;
-    box.querySelector('#simMe').style.left = pos(v) + '%';
 
     /* 状态标签 */
     const tag = box.querySelector('#simTag');
