@@ -117,8 +117,8 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;margin-left:var(--nav
   position:relative;overflow:hidden;transition:.2s;box-shadow:0 1px 2px rgba(24,30,26,.035);
 }
 .kpi::before{
-  content:'';position:absolute;left:0;right:0;top:0;height:2.5px;
-  background:linear-gradient(90deg,#d9ba7c 0%,rgba(201,168,106,.28) 65%,transparent 100%);
+  content:'';position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,#a67c3d 0%,#c9a86a 38%,#e0c893 62%,rgba(224,200,147,0) 100%);
 }
 .kpi:hover{box-shadow:0 10px 26px -14px rgba(24,40,32,.28);border-color:#dbd5c4}
 .kpi .n{
@@ -172,7 +172,7 @@ td.nm{font-weight:500}
 td.nm .lvl{display:block;font-size:10.8px;color:var(--ink3);font-weight:400;margin-top:2px;letter-spacing:.2px}
 td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
 td.num.muted{color:var(--ink4);font-weight:400}
-.pv{display:flex;justify-content:flex-end;width:100%}
+.pv{display:flex;justify-content:flex-end;width:100%;max-width:62px;margin-left:auto}
 .pv i{display:block;height:6px;border-radius:2px;background:linear-gradient(90deg,var(--gold),var(--brand));min-width:2px}
 .pv i.neg{background:linear-gradient(90deg,#d08b80,var(--bad))}
 .pv i.pos{background:linear-gradient(90deg,#8aa8c4,var(--cool))}
