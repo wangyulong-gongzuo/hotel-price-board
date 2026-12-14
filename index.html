@@ -684,7 +684,7 @@ function drawChart(idx, svgSel, legendSel){
       const ia = Math.max(a - .5, 0), ib = Math.min(b + .5, n - 1);
       const x0 = px(ia), x1 = px(ib), w = Math.max(x1 - x0, 4);
       out += '<rect x="' + x0.toFixed(1) + '" y="' + T + '" width="' + w.toFixed(1) +
-        '" height="' + ih + '" fill="' + (ev.c || '#F0A03C') + '" opacity=".085"/>';
+        '" height="' + ih + '" fill="' + (ev.c || '#F0A03C') + '" opacity=".07"/>';
       if(w > 32){
         out += '<text x="' + ((x0 + x1) / 2).toFixed(1) + '" y="' + (T + 13) + '" text-anchor="middle" font-size="9.5" ' +
           'fill="' + (ev.t || '#B4641A') + '" style="paint-order:stroke" stroke="#fff" stroke-width="3.4" ' +
@@ -703,7 +703,7 @@ function drawChart(idx, svgSel, legendSel){
       d2 += (run ? 'L' : 'M') + px(i).toFixed(1) + ',' + py(v).toFixed(1);
       run = true;
     });
-    out += '<path d="' + d2 + '" fill="none" stroke="#a9a294" stroke-width="1.5" stroke-dasharray="5 4" ' +
+    out += '<path d="' + d2 + '" fill="none" stroke="#8f8878" stroke-width="1.7" stroke-dasharray="6 4" ' +
       'stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>';
   }
   s.series.forEach((ser, si) => {
@@ -726,7 +726,7 @@ function drawChart(idx, svgSel, legendSel){
       '<span><i style="background:' + COLORS[si % COLORS.length] + ';height:' + (si === 0 ? 4 : 2) + 'px"></i>' + esc(ser.label) + '</span>'
     ).join('');
     if(s.hist && s.hist.length){
-      lg += '<span><i style="background:none;border-top:1.6px dashed #a9a294;height:0"></i>去年同期</span>';
+      lg += '<span><i style="background:none;border-top:1.7px dashed #8f8878;height:0"></i>去年同期</span>';
     }
     if((DATA.calendar || []).length){
       lg += '<span><i style="background:rgba(240,160,60,.32);height:9px;border-radius:2px"></i>热点日历</span>';
