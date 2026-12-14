@@ -611,7 +611,7 @@ function compareTable(s){
       '<td class="nm">' + esc(r.name) +
         (shortRoom(r.room) ? '<span class="lvl">' + (r.is_self ? '本店 · ' : '') + esc(shortRoom(r.room)) + '</span>' : '') +
       '</td>' +
-      '<td>' + (r.open ? esc(r.open) + ' 年' : '—') + '</td>' +
+      '<td style="white-space:nowrap">' + (r.open ? esc(r.open) + ' 年' : '—') + '</td>' +
       '<td class="num" style="font-weight:400">' + (r.rooms ? r.rooms + ' 间' : '—') + '</td>' +
       '<td>' + lvlTag(r.level) + '</td>' +
       '<td class="num' + (r.price ? '' : ' muted') + '">' + (r.price ? r.price : '暂无') + '</td>' +
