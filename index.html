@@ -802,7 +802,7 @@ function advCard(s){
   const a = s.advice;
   if(!a) return '';
   const d = a.rec - a.sp;
-  let dlt = '<span class="adv-dlt flat">—</span>';
+  let dlt = '';
   if(a.act === 'raise') dlt = '<span class="adv-dlt up">+' + d + ' 元 · +' + (d / a.sp * 100).toFixed(1) + '%</span>';
   else if(a.act === 'lower') dlt = '<span class="adv-dlt dn">' + d + ' 元 · ' + (d / a.sp * 100).toFixed(1) + '%</span>';
   const band = (a.act === 'watch')
@@ -857,9 +857,9 @@ function renderAdvBar(){
   const W = DATA.stores.filter(s => s.advice && s.advice.act === 'watch');
   if(!A.length && !W.length){ box.innerHTML = ''; return; }
   box.innerHTML = '<div class="advbar"><b>今日调价</b>' +
-    A.map(s => '<span class="ab">' + esc(s.name.replace(/^秋果/, '').replace('深圳', '')) +
+    A.map(s => '<span class="ab">' + esc(s.name.replace(/^秋果/, '').replace(/店$/, '')) +
       ' <b>' + s.advice.rec + '</b> ' + (s.advice.act === 'raise' ? '↑' : '↓') + '</span>').join('') +
-    (W.length ? '<span class="ab-x">' + W.length + ' 店房型待定（第二房型，不可横比）</span>' : '') +
+    (W.length ? '<span class="ab-x">' + W.length + ' 店房型待定</span>' : '') +
     '<span class="ab-more" data-go="pricing">看依据 →</span></div>';
   const go = box.querySelector('[data-go]');
   if(go) go.addEventListener('click', () => show('pricing'));
