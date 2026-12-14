@@ -545,6 +545,9 @@ code{
   .sim-r::-webkit-slider-thumb{width:18px;height:18px;margin-top:-7px}
 }
 
+/* 走廊带更醒目一些 */
+.ax-band{height:26px;top:-2px;border-radius:4px;background:rgba(201,168,106,.32)}
+
 </style>
 </head>
 <body>
@@ -1041,8 +1044,10 @@ function bindSim(s){
       '<div>' + rankTxt + ' · 比水位 <b>' + wavgS + '</b> 元' +
         (v >= wavgS ? ' 高 ' : ' 低 ') + '<b>' + Math.abs(v - wavgS) + '</b> 元（' +
         (dev > 0 ? '+' : '') + dev.toFixed(1) + '%）</div>' +
-      '<div>被 <b>' + cheap.length + '</b> 家共 <b>' + Math.round(cheapRooms) + '</b> 间房压住，占可比房量 <b>' +
-        cheapPct + '%</b>' + (cheapPct >= 50 ? '<i> · 过半房量比你便宜，当日会明显吃亏</i>' : '') + '</div>' +
+      '<div>' + (cheap.length === 0
+        ? '片区 <b>没有竞品</b>比你便宜，当日最低价'
+        : '被 <b>' + cheap.length + '</b> 家共 <b>' + Math.round(cheapRooms) + '</b> 间房压住，占可比房量 <b>' +
+          cheapPct + '%</b>' + (cheapPct >= 50 ? '<i> · 过半房量比你便宜，当日会明显吃亏</i>' : '')) + '</div>' +
       '<div style="color:#9aa09a">相对现在 ' + (d0 === 0 ? '不变' : (d0 > 0 ? '上调 ' : '下调 ') + Math.abs(d0) + ' 元') +
         (selfRooms ? ' · 本店 ' + selfRooms + ' 间房，改价后水位变化 ' + (wavgS - wavg0 >= 0 ? '+' : '') + (wavgS - wavg0) + ' 元' : '') + '</div>';
   };
