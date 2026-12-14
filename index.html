@@ -103,7 +103,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;margin-left:var(--nav
 .sec-hd{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:13px}
 .sec-hd h3{
   font-size:15.5px;font-weight:600;font-family:var(--serif);letter-spacing:.35px;
-  display:flex;align-items:center;
+  display:flex;align-items:center;flex:0 0 auto;white-space:nowrap;
 }
 .sec-hd h3::before{
   content:'';width:3px;height:13px;border-radius:2px;margin-right:9px;flex:0 0 3px;
@@ -299,6 +299,8 @@ code{
   .topbar{padding:0 18px}
 }
 @media(max-width:640px){
+  .sec-hd{flex-wrap:wrap;gap:6px}
+  .card table{min-width:680px}
   .grid3{grid-template-columns:1fr}
   .content{padding:16px 14px 40px}
   .topbar{padding:0 14px;height:56px}
