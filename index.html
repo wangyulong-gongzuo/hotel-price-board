@@ -609,7 +609,7 @@ function compareTable(s){
       '<td class="num' + (r.price ? '' : ' muted') + '">' + (r.price ? r.price : '暂无') + '</td>' +
       '<td class="num' + (d === null ? ' muted' : '') + '">' + (d === null ? '—' : (d > 0 ? '+' : '') + d) + '</td>' +
       '<td class="num' + (rate === null ? ' muted' : '') + '">' + (rate === null ? '—' : (rate > 0 ? '+' : '') + rate.toFixed(1) + '%') + '</td>' +
-      '<td style="width:120px"><span class="pv"><i class="' + cls + '" style="width:' + w + '%"></i></span></td>' +
+      '<td style="width:88px;min-width:88px"><span class="pv"><i class="' + cls + '" style="width:' + w + '%"></i></span></td>' +
       '</tr>';
   }).join('');
   /* 表尾：房量加权片区均价 */
@@ -627,7 +627,7 @@ function compareTable(s){
   }
   return '<table><thead><tr><th>门店 / 房型</th><th>开业</th><th style="text-align:right">房间数</th><th>档位</th>' +
     '<th style="text-align:right">价格</th><th style="text-align:right">价差</th>' +
-    '<th style="text-align:right">价差率</th><th>相对位置</th></tr></thead>' +
+    '<th style="text-align:right">价差率</th><th style="min-width:88px">相对位置</th></tr></thead>' +
     '<tbody>' + rows + '</tbody>' + foot + '</table>';
 }
 
@@ -812,7 +812,7 @@ function drawMatrix(idx, svgSel, noteSel){
     if(note) note.innerHTML = '本店当日无可订价，或可比锚点不足 3 家，矩阵图暂不生成。';
     return;
   }
-  const W = 1060, H = 400, L = 66, R = 26, T = 36, B = 56;
+  const W = 1060, H = 400, L = 66, R = 26, T = 50, B = 56;
   const iw = W - L - R, ih = H - T - B;
   const maxR = Math.max(...pts.map(p => p.rooms), 1);
   const xMax = Math.max(Math.ceil(maxR * 1.18 / 10) * 10, 20);
@@ -835,7 +835,7 @@ function drawMatrix(idx, svgSel, noteSel){
     out += '<text x="' + (L - 9) + '" y="' + (py(v) + 4).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="' + (v === 0 ? '#8b918a' : '#a3a89f') + '">' + (v > 0 ? '+' + v : v) + '</text>';
   }
   out += '<text x="' + (W - R) + '" y="' + (T + ih + 40) + '" text-anchor="end" font-size="10.5" fill="#8b918a">房间数（间）→</text>';
-  out += '<text x="' + L + '" y="' + (T - 15) + '" font-size="10.5" fill="#8b918a">与本店价差（元）↑</text>';
+  out += '<text x="' + L + '" y="' + (T - 26) + '" font-size="10.5" fill="#8b918a">与本店价差（元）↑</text>';
   out += '<line x1="' + px(xm).toFixed(1) + '" y1="' + T + '" x2="' + px(xm).toFixed(1) + '" y2="' + (T + ih) + '" stroke="#c9c3b1" stroke-dasharray="5 5"/>';
   out += '<text x="' + px(xm).toFixed(1) + '" y="' + (T + ih - 8) + '" text-anchor="middle" font-size="9.6" fill="#a3a89f" style="paint-order:stroke" stroke="#fff" stroke-width="2.6">中位 ' + xm + ' 间</text>';
   const q = (x, y, t, c, an) => '<text x="' + x + '" y="' + y + '" text-anchor="' + an + '" font-size="10.4" fill="' + c + '" letter-spacing=".3">' + t + '</text>';
@@ -844,6 +844,7 @@ function drawMatrix(idx, svgSel, noteSel){
   out += q(L + 12, T + ih - 38, '小房量 · 更便宜', '#c8a49e', 'start');
   out += q(W - R - 12, T + ih - 38, '大房量 · 更便宜 · 主要压制', '#c08b80', 'end');
 
+  const placed = [];
   let lastX = -999, flip = false;
   pts.slice().sort((a, b) => a.rooms - b.rooms).forEach(p => {
     const cx = px(p.rooms), cy = py(p.d);
@@ -856,8 +857,14 @@ function drawMatrix(idx, svgSel, noteSel){
     }
     if(cx - lastX < 62) flip = !flip; else flip = false;
     lastX = cx;
-    const ty = flip ? cy + 21 : cy - 13;
     const nm = p.name.length > 9 ? p.name.slice(0, 8) + '…' : p.name;
+    const tw = nm.length * 9 + 6;
+    const hit = yy => placed.some(q => Math.abs(q.x - cx) < (q.w + tw) / 2 && Math.abs(q.y - yy) < 14);
+    let ty = flip ? cy + 22 : cy - 14;
+    let guard = 0;
+    while(hit(ty) && guard++ < 10){ ty = flip ? ty + 15 : ty - 15; }
+    ty = Math.min(Math.max(ty, T + 9), T + ih - 3);
+    placed.push({x: cx, y: ty, w: tw});
     out += '<text x="' + cx.toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="middle" font-size="' + (p.is_self ? 11 : 10) +
       '" fill="' + (p.is_self ? '#8a6425' : '#5d6b62') + '" font-weight="' + (p.is_self ? 600 : 400) +
       '" style="paint-order:stroke" stroke="#fff" stroke-width="3.2" stroke-linejoin="round">' + esc(nm) + '</text>';
@@ -869,10 +876,14 @@ function drawMatrix(idx, svgSel, noteSel){
   const pRooms = press.reduce((a, p) => a + p.rooms, 0);
   const small = pts.filter(p => !p.is_self && p.d < 0 && p.rooms < xm).length;
   let txt = '<b>怎么看：</b>越靠右房量越大，越靠下越比本店便宜。';
-  txt += '房量在中位（' + xm + ' 间）以上且价格低于本店的 <b>' + press.length + ' 家</b>' +
-    (press.length ? '（' + press.map(p => esc(p.name) + ' ' + p.rooms + ' 间·低 ' + Math.abs(p.d) + ' 元').join('、') + '）' : '') +
-    '，合计 ' + pRooms + ' 间，占可比房量 ' + (total ? Math.round(pRooms / total * 100) : 0) + '%。';
-  txt += small ? '另有 ' + small + ' 家小房量低价，多为短时促销，不必跟着跳水。' : '';
+  if(press.length){
+    txt += '房量在中位（' + xm + ' 间）以上、价格却低于本店的 <b>' + press.length + ' 家</b>（' +
+      press.map(p => esc(p.name) + ' ' + p.rooms + ' 间·低 ' + Math.abs(p.d) + ' 元').join('、') +
+      '），合计 ' + pRooms + ' 间，占可比房量 ' + (total ? Math.round(pRooms / total * 100) : 0) + '%，这是真正压价的力量。';
+  } else {
+    txt += '没有「房量在中位以上且更便宜」的锚点，价格主动权还在本店手里。';
+  }
+  txt += small ? '另有 ' + small + ' 家房量偏小但价格更低，若连续多档维持而非尾房促销，会持续分流价格敏感客。' : '';
   if(s.wavg && selfP){
     const wd = s.wavg - selfP;
     txt += '片区房量加权均价 <b>' + s.wavg + ' 元</b>，比本店' +
