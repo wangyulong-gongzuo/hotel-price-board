@@ -289,6 +289,7 @@ code{
 @media(max-width:1000px){
   .kpis{grid-template-columns:repeat(2,1fr)}
   .kpis > .kpi:nth-child(5):last-child{grid-column:1/-1}
+  .kpi.wide{grid-column:1/-1}
   .grid3{grid-template-columns:1fr 1fr}
   .two{grid-template-columns:1fr}
   aside{width:66px}
@@ -959,7 +960,7 @@ function renderStore(id){
         (s.wcnt ? ' · ' + s.wcnt + ' 家' : '') + '</div></div>' +
       '<div class="kpi"><div class="n">' + g.low + '/' + g.full + '<small>天</small></div><div class="k">片区最低天数</div></div>' +
       '<div class="kpi"><div class="n">' + (st.avg || '—') + '<small>元</small></div><div class="k">89 天均价</div></div>' +
-      '<div class="kpi"><div class="n" style="font-size:22px">' + (st.min || '—') + '–' + (st.max || '—') + '</div><div class="k">89 天价格区间</div></div>' +
+      '<div class="kpi wide"><div class="n" style="font-size:22px">' + (st.min || '—') + '–' + (st.max || '—') + '</div><div class="k">89 天价格区间</div></div>' +
     '</div></div>' +
 
     '<div class="sec">' +
@@ -972,7 +973,7 @@ function renderStore(id){
     '</div>' +
 
     '<div class="sec">' +
-      '<div class="sec-hd"><h3>房量 · 价差矩阵</h3><p>横轴房间数，纵轴与本店当日价差 · 一点＝一家锚点</p></div>' +
+      '<div class="sec-hd"><h3>房量 · 价差矩阵</h3><p>横轴房间数，纵轴与本店当日价差 · 一点＝一家锚点，手机上可左右滑动</p></div>' +
       '<div class="chartbox mxbox"><div class="legend">' +
         '<span><i style="background:#a67c3d"></i>本店</span>' +
         '<span><i style="background:#af4a3c"></i>比本店便宜</span>' +
