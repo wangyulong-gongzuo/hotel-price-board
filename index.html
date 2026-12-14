@@ -794,7 +794,7 @@ function drawTrend(){
   $('#statTitle').textContent = DATA.stores[cur].name + ' · 区间统计';
   $('#trendNote').innerHTML = '<b>读法：</b>片区最低指本店在 89 天窗口内成为该片区最低价的天数，共 <b>' + g.low + '/' + g.full +
     '</b> 天。价差为竞品均价减本店均价，正数表示竞品更贵。CV 低于 8% 基本属挂牌基准价，不做动态调价。纵轴固定 100–700 元，超上限压平显示。' +
-    (s.hist && s.hist.length ? ' <b>灰虚线</b>为本店去年同期同月日价格（按同月日 +1 年对齐，仅供参考）。' : '');
+    (DATA.stores[cur].hist && DATA.stores[cur].hist.length ? ' <b>灰虚线</b>为本店去年同期同月日价格（按同月日 +1 年对齐，仅供参考）。' : '');
   const cal = DATA.calendar || [];
   if(cal.length){
     const fmt = d => d.slice(5).replace('-', '/');
