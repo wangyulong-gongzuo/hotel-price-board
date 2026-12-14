@@ -329,8 +329,10 @@ code{
 .alert.mid .ai{background:#c99a34}
 .alert b{font-weight:600;margin-right:2px}
 .adot{
-  width:8px;height:8px;border-radius:50%;background:#d4553d;display:inline-block;margin-right:7px;
-  box-shadow:0 0 0 3px rgba(212,85,61,.16);animation:apulse 1.9s ease-in-out infinite;vertical-align:middle;
+  min-width:16px;height:16px;border-radius:9px;background:#d4553d;color:#fff;
+  font-size:10px;font-weight:700;line-height:1;padding:0 5px;margin-right:9px;
+  display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;
+  box-shadow:0 0 0 3px rgba(212,85,61,.14);animation:apulse 1.9s ease-in-out infinite;
 }
 .adot.hidden{display:none}
 @keyframes apulse{
@@ -662,6 +664,7 @@ function renderAlerts(){
   const dot = $('#alertDot');
   if(dot){
     dot.classList.toggle('hidden', !A.length);
+    dot.textContent = A.length ? A.length : '';
     dot.title = A.length ? A.length + ' 条异常提醒，点进任务概览查看' : '';
   }
   const box = $('#ovAlerts');
@@ -669,7 +672,7 @@ function renderAlerts(){
   if(!A.length){ box.innerHTML = ''; return; }
   box.innerHTML = '<div class="alerts">' + A.map(a =>
     '<div class="alert ' + (a.lv === 'mid' ? 'mid' : '') + '">' +
-      '<span class="ai">!</span><span><b>' + esc(a.title) + '</b>' + esc(a.text) + '</span></div>').join('') + '</div>';
+      '<span class="ai">!</span><span><b>' + esc(a.title) + '</b>　' + esc(a.text) + '</span></div>').join('') + '</div>';
 }
 
 /* ---------------- 简报归档 ---------------- */
