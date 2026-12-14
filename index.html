@@ -685,7 +685,7 @@ function drawChart(idx, svgSel, legendSel){
       const x0 = px(ia), x1 = px(ib), w = Math.max(x1 - x0, 4);
       out += '<rect x="' + x0.toFixed(1) + '" y="' + T + '" width="' + w.toFixed(1) +
         '" height="' + ih + '" fill="' + (ev.c || '#F0A03C') + '" opacity=".07"/>';
-      if(w > 32){
+      if(w > 32 && window.innerWidth > 760){
         out += '<text x="' + ((x0 + x1) / 2).toFixed(1) + '" y="' + (T + 13) + '" text-anchor="middle" font-size="9.5" ' +
           'fill="' + (ev.t || '#B4641A') + '" style="paint-order:stroke" stroke="#fff" stroke-width="3.4" ' +
           'stroke-linejoin="round">' + ev.l + '</text>';
