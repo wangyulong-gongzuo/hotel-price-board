@@ -58,7 +58,7 @@ aside::before{
 .as-nav{padding:6px 12px;flex:1;overflow:auto}
 .as-nav a{
   display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;font-size:13.2px;
-  color:var(--navt);margin-bottom:3px;cursor:pointer;transition:.18s;position:relative;
+  color:var(--navt);margin-bottom:3px;cursor:pointer;transition:.18s;
 }
 .as-nav a:hover{background:rgba(255,255,255,.055);color:#e7ece8}
 .as-nav a.on{
@@ -724,10 +724,6 @@ table.fx{width:100%;border-collapse:separate;border-spacing:0 2px;font-size:11.5
   border:1px solid #eadfc6;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fx-tg.hot{background:#f6e3e0;border-color:#e8c6c0;color:#8e3529;font-weight:600}
 .fx-tg.more{background:#f5f6f3;border-color:var(--line2);color:var(--ink3)}
-.as-nav a .bdg{position:absolute;right:10px;top:50%;transform:translateY(-50%);min-width:16px;height:16px;
-  padding:0 4px;border-radius:9px;background:#af4a3c;color:#fff;font-size:10px;font-weight:600;
-  display:flex;align-items:center;justify-content:center;line-height:1}
-@media(max-width:640px){ .as-nav a .bdg{position:static;transform:none;margin-left:6px;display:inline-flex} }
 
 </style>
 </head>
@@ -743,7 +739,7 @@ table.fx{width:100%;border-collapse:separate;border-spacing:0 2px;font-size:11.5
     <nav class="as-nav">
       <div class="grp">监控</div>
       <a data-v="overview" class="on"><span class="ic">▤</span><span class="lb">任务概览</span></a>
-      <a data-v="future"><span class="ic">▩</span><span class="lb">远期房态</span><b class="bdg hidden" id="fxBadge"></b></a>
+      <a data-v="future"><span class="ic">▩</span><span class="lb">远期房态</span></a>
       <a data-v="stores"><span class="ic">▤</span><span class="lb">门店列表</span></a>
       <a data-v="trend"><span class="ic">↗</span><span class="lb">90天趋势</span></a>
       <a data-v="pricing"><span class="ic">⇅</span><span class="lb">调价台账</span></a>
@@ -1236,8 +1232,6 @@ function renderFuture(){
     $('#fxTable').innerHTML = '<div class="rs-empty">远期房态数据尚未生成（collect_pms_future.py 跑过一次后自动出现）。</div>';
     $('#fxLegend').innerHTML = '';
     $('#fxAlert').classList.add('hidden');
-    const bd = $('#fxBadge');
-    if(bd){ bd.textContent = ''; bd.classList.add('hidden'); }
     note.classList.remove('hidden');
     note.className = 'rs-note warn';
     note.innerHTML = '远期房态接口未接入：当前没有可用的 PMS 快照。';
@@ -1330,13 +1324,11 @@ function fxTriggers(F){
 }
 function renderFutureAlert(F){
   const box = $('#fxAlert');
-  const b = $('#fxBadge');
   if(!box) return;
   const t = fxTriggers(F);
   const rows = F.rows || [];
-  // 提醒窗口 = 整个远期窗口（当前 90 天），角标即窗口内需关注总数
+  // 提醒窗口 = 整个远期窗口（当前 90 天），不设导航角标
   const total = t.sold.length + t.rate.length;
-  if(b){ b.textContent = total ? total : ''; b.classList.toggle('hidden', !total); }
 
   if(!total){
     box.classList.add('hidden');
