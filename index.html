@@ -1334,11 +1334,11 @@ function renderFutureAlert(F){
   if(!box) return;
   const t = fxTriggers(F);
   const rows = F.rows || [];
-  const lim = (rows[6] || rows[rows.length - 1] || {}).d || '9999-99-99';
-  const cnt = t.sold.filter(x => x.d <= lim).length + t.rate.filter(x => x.d <= lim).length;
-  if(b){ b.textContent = cnt ? cnt : ''; b.classList.toggle('hidden', !cnt); }
+  // 提醒窗口 = 整个远期窗口（当前 90 天），角标即窗口内需关注总数
+  const total = t.sold.length + t.rate.length;
+  if(b){ b.textContent = total ? total : ''; b.classList.toggle('hidden', !total); }
 
-  if(!t.sold.length && !t.rate.length){
+  if(!total){
     box.classList.add('hidden');
     box.innerHTML = '';
     return;
@@ -1348,7 +1348,8 @@ function renderFutureAlert(F){
     (t.sold.length > 8 ? '<span class="fx-tg more">+' + (t.sold.length - 8) + ' 项</span>' : '');
   const chipR = t.rate.slice(0, 6).map(x => '<span class="fx-tg">' + x.d.slice(5) + ' 出租率 ' + x.rate.toFixed(0) + '%</span>').join('') +
     (t.rate.length > 6 ? '<span class="fx-tg more">+' + (t.rate.length - 6) + ' 天</span>' : '');
-  box.innerHTML = '<div class="fx-al-h">需关注<span>房型售完 ' + t.sold.length + ' 项 · 出租率>70% ' + t.rate.length + ' 天</span></div>' +
+  const win = rows.length ? (rows[0].d.slice(5) + '→' + rows[rows.length - 1].d.slice(5)) : '';
+  box.innerHTML = '<div class="fx-al-h">需关注<span>提醒窗口 ' + F.days + ' 天（' + win + '）· 房型售完 ' + t.sold.length + ' 项 · 出租率>70% ' + t.rate.length + ' 天</span></div>' +
     '<div class="fx-tgs">' + chipS + chipR + '</div>';
 }
 
