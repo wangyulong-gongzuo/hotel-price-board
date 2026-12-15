@@ -725,6 +725,22 @@ table.fx{width:100%;border-collapse:separate;border-spacing:0 2px;font-size:11.5
 .fx-tg.hot{background:#f6e3e0;border-color:#e8c6c0;color:#8e3529;font-weight:600}
 .fx-tg.more{background:#f5f6f3;border-color:var(--line2);color:var(--ink3)}
 
+/* 远期房态 · 管理员口令门 */
+.fx-lock{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:34px 30px;max-width:520px;
+  margin:26px auto 8px;text-align:center}
+.fx-lk-h{font-size:16px;color:var(--ink);font-weight:600;letter-spacing:.5px;margin-bottom:10px}
+.fx-lk-h:before{content:"🔒";display:block;font-size:22px;margin-bottom:8px}
+.fx-lk-p{font-size:12.5px;color:var(--ink3);line-height:1.8;margin:0 0 18px}
+.fx-lk-r{display:flex;gap:8px;justify-content:center}
+.fx-lk-r input{flex:1;max-width:260px;height:38px;padding:0 12px;border:1px solid var(--line);
+  border-radius:8px;background:#fbfaf7;font-size:13px;color:var(--ink);outline:none}
+.fx-lk-r input:focus{border-color:var(--brand);background:#fff}
+.fx-lk-r button{height:38px;padding:0 20px;border:0;border-radius:8px;background:var(--brand);color:#fff;
+  font-size:13px;cursor:pointer;letter-spacing:.5px}
+.fx-lk-r button:hover{background:var(--brand-d)}
+.fx-lk-e{margin-top:12px;font-size:12px;color:#af4a3c}
+@media(max-width:640px){ .fx-lock{padding:26px 18px;margin:16px 0 8px} .fx-lk-r input{max-width:none} }
+
 </style>
 </head>
 <body>
@@ -778,6 +794,8 @@ table.fx{width:100%;border-collapse:separate;border-spacing:0 2px;font-size:11.5
             <div class="rs-sync" id="fxSync">—</div>
           </div>
         </div>
+        <div id="fxLock" class="fx-lock hidden"></div>
+        <div id="fxBody">
         <div id="fxNote" class="rs-note hidden"></div>
         <div id="fxAlert" class="fx-alert hidden"></div>
         <div class="rs-kpi" id="fxKpi"></div>
@@ -786,6 +804,7 @@ table.fx{width:100%;border-collapse:separate;border-spacing:0 2px;font-size:11.5
         <h3 class="sec-h">房型 × 日期 · 剩余可售<span class="sec-h-note">格内数字＝当日该房型可售房数，底色＝已售占比</span></h3>
         <div id="fxTable"></div>
         <div class="rs-lg" id="fxLegend"></div>
+        </div>
       </section>
 
       <!-- 概览 -->
@@ -1219,8 +1238,46 @@ function fxBand(r){
   if(r >= 20) return 1;
   return 0;
 }
+/* ---------------- 远期房态 · 管理员口令门 ---------------- */
+const FX_PASS_HASH = '3c5cd14f1602fbe150705444e90d8008683af754585993c360ea403221ee3de8'; // sha256
+const FX_KEY = 'fx_adm_until';
+function fxUnlocked(){
+  try{ return Number(localStorage.getItem(FX_KEY) || 0) > Date.now(); }catch(e){ return false; }
+}
+async function fxHash(s){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function fxRenderLock(msg){
+  $('#fxHotel').textContent = '远期房态';
+  $('#fxMeta').textContent = '管理员权限 · 请先验证口令';
+  $('#fxAvg').textContent = '—';
+  $('#fxSync').textContent = '—';
+  $('#fxBody').classList.add('hidden');
+  const box = $('#fxLock');
+  box.classList.remove('hidden');
+  box.innerHTML = '<div class="fx-lk-h">仅管理员可见</div>' +
+    '<p class="fx-lk-p">远期房态属于内部经营数据，需输入管理员口令查看。验证一次后本机 30 天内免输。</p>' +
+    '<div class="fx-lk-r"><input id="fxPw" type="password" autocomplete="current-password" placeholder="管理员口令">' +
+    '<button id="fxGo" type="button">查看</button></div>' +
+    (msg ? '<div class="fx-lk-e">' + esc(msg) + '</div>' : '');
+  const go = async () => {
+    const v = ($('#fxPw').value || '').trim();
+    if(!v){ fxRenderLock('请输入口令'); return; }
+    const ok = (await fxHash(v)) === FX_PASS_HASH;
+    if(!ok){ fxRenderLock('口令不正确'); return; }
+    try{ localStorage.setItem(FX_KEY, String(Date.now() + 30 * 86400000)); }catch(e){}
+    renderFuture();
+  };
+  $('#fxGo').addEventListener('click', go);
+  $('#fxPw').addEventListener('keydown', e => { if(e.key === 'Enter') go(); });
+}
+
 function renderFuture(){
   const F = DATA.pmsFuture;
+  if(!fxUnlocked()){ fxRenderLock(); return; }
+  $('#fxLock').classList.add('hidden');
+  $('#fxBody').classList.remove('hidden');
   const note = $('#fxNote');
   if(!F){
     $('#fxHotel').textContent = '远期房态';
