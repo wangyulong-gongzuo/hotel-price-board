@@ -1067,6 +1067,9 @@ function renderRooms(){
   $('#rsHotel').textContent = h.name || '房态图';
   $('#rsMeta').textContent = 'PMS 房态 · 营业日 ' + (P.bizdate || '') + (h.code ? ' · ' + h.code : '') +
     ' · 总房 ' + s.total + ' 间';
+  const dirtyOcc = (P.floors || []).reduce((a, f) =>
+    a + f.rooms.filter(r => r.s === 'occ' && r.c === 0).length, 0);
+  if(dirtyOcc){ $('#rsMeta').textContent += ' · 在住未做房 ' + dirtyOcc + ' 间'; }
   $('#rsRate').textContent = Number(s.occ_rate).toFixed(1);
   const age = rsAge(P);
   $('#rsSync').textContent = '同步于 ' + (P.asof_hm || String(P.asof).slice(11)) +
